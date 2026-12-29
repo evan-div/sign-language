@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import { createAvatarPlayer, type AvatarPlayer } from '@signflow/renderer-three';
+import { createAvatarPlayer, loadSkinnedAvatar, type AvatarPlayer } from '@signflow/renderer-three';
+import { Studio } from './Studio';
 import {
   samplePlan, type ASLPlan, type PlaybackClock, type Prepared, type Sequence,
 } from '@signflow/engine';
@@ -23,6 +24,34 @@ export const DEFAULT_CAMERA = {
   fov: 36,
 };
 
+const AVATAR_URL = `${import.meta.env.BASE_URL}avatar/signer.glb`;
+
+/**
+ * The skinned signer, or the procedural mannequin if its file cannot be loaded.
+ * Signing legibly on a stand-in beats an empty stage.
+ */
+function useAvatar(): AvatarPlayer | null {
+  const [player, setPlayer] = useState<AvatarPlayer | null>(null);
+  useEffect(() => {
+    let live = true;
+    let current: AvatarPlayer | null = null;
+    const show = (next: AvatarPlayer) => {
+      if (!live) return next.dispose();
+      current = next;
+      setPlayer(next);
+    };
+    loadSkinnedAvatar(AVATAR_URL).then(show, (error: unknown) => {
+      console.warn('Avatar failed to load; using the mannequin.', error);
+      show(createAvatarPlayer());
+    });
+    return () => {
+      live = false;
+      current?.dispose();
+    };
+  }, []);
+  return player;
+}
+
 interface RigProps {
   plan: ASLPlan;
   prepared: readonly Prepared[];
@@ -39,15 +68,16 @@ interface RigProps {
  * through `onTime`, and only to move the scrub handle and highlight a letter.
  */
 function Rig({ plan, prepared, sequence, clock, onTime }: RigProps) {
-  const player = useMemo<AvatarPlayer>(() => createAvatarPlayer(), []);
+  const player = useAvatar();
   const lastReport = useRef(0);
 
-  useEffect(() => () => player.dispose(), [player]);
-
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
+    // Hold the clock while the avatar loads, so no sign plays to an empty stage.
+    if (!player) return;
     const timeMs = clock.tick(delta * 1000);
     const { pose, face } = samplePlan(plan, prepared, sequence, timeMs);
     player.applyPose(pose);
+    player.idleTime = state.clock.elapsedTime;
     player.applyFace(face);
 
     // Throttle the React-facing update to roughly 20Hz.
@@ -58,7 +88,7 @@ function Rig({ plan, prepared, sequence, clock, onTime }: RigProps) {
     }
   });
 
-  return <primitive object={player.root} />;
+  return player ? <primitive object={player.root} /> : null;
 }
 
 function CameraRig({ resetSignal }: { resetSignal: number }) {
@@ -102,19 +132,12 @@ export function AvatarStage({ plan, prepared, sequence, clock, onTime, resetSign
   return (
     <Canvas
       className="stage"
-      shadows
+      shadows="soft"
       dpr={[1, 2]}
       camera={{ position: [...DEFAULT_CAMERA.position], fov: DEFAULT_CAMERA.fov, near: 0.05, far: 40 }}
       gl={{ antialias: true }}
     >
-      <color attach="background" args={['#0e1116']} />
-      <hemisphereLight intensity={0.95} groundColor="#242b36" color="#dfe7f2" />
-      {/* Key light from the front-left, so knuckles cast readable shadows. */}
-      <directionalLight position={[1.4, 2.2, 2.0]} intensity={1.7} castShadow />
-      {/* Soft fill from the right, so the shadow side of the face and sleeves is not lost. */}
-      <directionalLight position={[-1.6, 1.2, 1.8]} intensity={0.55} color="#ffe9dc" />
-      {/* Rim light: separates fingers from the palm and from the torso behind. */}
-      <directionalLight position={[-1.8, 1.4, -1.6]} intensity={0.85} color="#8ab4ff" />
+      <Studio />
       <Rig plan={plan} prepared={prepared} sequence={sequence} clock={clock} onTime={onTime} />
       <CameraRig resetSignal={resetSignal} />
     </Canvas>

@@ -81,6 +81,9 @@ importers:
         specifier: workspace:*
         version: link:../motion-format
     devDependencies:
+      '@signflow/engine':
+        specifier: workspace:*
+        version: link:../engine
       '@types/three':
         specifier: ^0.186.0
         version: 0.186.0

@@ -11,6 +11,7 @@
     "handshapes:report": "tsx tools/handshape-report.ts",
     "export:data": "tsx tools/export-data.ts",
     "screenshot": "node tools/screenshot.mjs",
+    "contact-sheet": "node tools/contact-sheet.mjs",
     "solve:locations": "tsx tools/solve-locations.ts",
     "lint:signs": "tsx tools/lint-signs.ts",
     "coverage": "tsx tools/coverage.ts",

@@ -1,0 +1,9 @@
+signer.glb is built by pipeline/avatar/build_avatar.py from MakeHuman assets
+(http://www.makehumancommunity.org): body, skeleton weights, morph targets, skin,
+eyes, brows, lashes, teeth, clothes and hair. All were released under CC0 1.0
+Universal (https://creativecommons.org/publicdomain/zero/1.0/) by Data Collection
+AB, Joel Palmius and Jonas Hauquier. The hair, culturalibre_hair_02, is by
+culturalibre, also CC0.
+
+Source data: npm package ara3d-data 1.4.0 (assets only). Attribution is not
+required by CC0; it is given because it is deserved.

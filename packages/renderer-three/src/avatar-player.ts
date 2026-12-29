@@ -21,6 +21,8 @@ export interface AvatarPlayer {
    * brow raise outlives the clause it belonged to.
    */
   applyFace(face: FacePose): void;
+  /** Wall-clock seconds, for idle life such as blinking. Optional. */
+  idleTime?: number;
   dispose(): void;
 }
 

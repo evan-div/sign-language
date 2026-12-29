@@ -1,0 +1,53 @@
+{
+  "male": 0.0,
+  "race": {
+    "caucasian": 0.45,
+    "asian": 0.3,
+    "african": 0.25
+  },
+  "muscle": {
+    "average": 1.0
+  },
+  "weight": {
+    "average": 1.0
+  },
+  "details": {},
+  "chestDepth": 0.112,
+  "armGirth": 1.0,
+  "handGirth": 1.0,
+  "fingerGirth": 1.0,
+  "thumbRoll": 0,
+  "skin": "skin_young_caucasian_female.jpg",
+  "eyes": "eyes_brown.png",
+  "brows": "eyebrows_eyebrow001",
+  "browColor": [
+    0.32,
+    0.26,
+    0.24
+  ],
+  "hair": "hair_culturalibre_hair_02",
+  "hairColor": [
+    1.0,
+    0.92,
+    0.86
+  ],
+  "clothes": [
+    "outfit_male_casualsuit01"
+  ],
+  "headScale": 1.02,
+  "skinColor": [
+    0.86,
+    0.72,
+    0.62
+  ],
+  "expression": {
+    "mouth-corner-puller": 0.18,
+    "eye-left-slit": 0.22,
+    "eye-right-slit": 0.22
+  },
+  "shoulderDraw": [
+    0.018,
+    0.03
+  ],
+  "handInset": 0.004
+}

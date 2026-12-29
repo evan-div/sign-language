@@ -2,7 +2,7 @@
 
 Text-to-ASL. A user types English; a 3D avatar signs it.
 
-This repository contains **Milestones 1 to 8**: a rigged placeholder avatar with
+This repository contains **Milestones 1 to 8**: a skinned human avatar with
 a face, the animated manual alphabet, a hundred lexical signs, numbers composed
 by rule, ASL's facial grammar scoped to clauses, an English-to-ASL sentence
 pipeline, the offline motion pipeline that will eventually replace the
@@ -111,6 +111,21 @@ tip emerges from, and R depends on two fingers genuinely crossing. Those
 positions are solved against explicit targets and asserted, but they are the
 subtlest letters in the set and are worth a reviewer's attention first.
 
+## The avatar
+
+`apps/web/public/avatar/signer.glb` is a skinned human built from MakeHuman's CC0
+data and fitted to the canonical skeleton, so every solved contact still holds.
+If it fails to load, the app falls back to the procedural mannequin. To rebuild
+or restyle it (skin, hair, clothes and proportions are in
+`pipeline/avatar/signer.json`):
+
+```bash
+npm pack ara3d-data@1.4.0 && tar xzf ara3d-data-1.4.0.tgz   # data only, outside the repo
+pip install numpy pillow
+python pipeline/avatar/build_avatar.py --assets path/to/package/assets
+pnpm contact-sheet out.png letter:S@palm sign:HELLO@close face:wh_question@face   # dev server running
+```
+
 ## Layout
 
 | Path | Contains |
@@ -118,7 +133,7 @@ subtlest letters in the set and are worth a reviewer's attention first.
 | `apps/web` | React + Vite app |
 | `packages/motion-format` | Canonical skeleton, quaternion maths, forward kinematics, VRM retarget map |
 | `packages/engine` | Handshapes, postures, signs, sequencer, lexicon, translation, playback clock |
-| `packages/renderer-three` | Three.js adapter and the procedural mannequin |
+| `packages/renderer-three` | Three.js adapter: the skinned avatar, its deformation rig, and the fallback mannequin |
 | `data/` | Exported skeleton, handshape, sign, face and number JSON for the motion pipeline, and the English frequency list coverage is measured against |
 | `pipeline/` | Python: landmarks, solver, handshape prior, smoothing, QC, export |
 | `tools/` | QC report, sign linter, coverage measurement, data export, screenshot harness |
@@ -129,7 +144,7 @@ That one rule is what keeps the desktop and mobile paths open.
 ## Not built yet, deliberately
 
 Accounts, a backend, the video-extraction pipeline, classifiers, spatial
-referencing, mouth morphemes, and a real avatar. Each is scheduled in the
+referencing, and mouth morphemes. Each is scheduled in the
 architecture report, and none is needed to prove that the runtime produces
 legible signing. `docs/architecture.md` ends with the list of things the sign
 notation still cannot express, which is the honest version of this section.

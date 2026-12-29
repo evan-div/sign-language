@@ -75,7 +75,7 @@ const ensurePaused = async () => {
   for (let attempt = 0; attempt < 8; attempt++) {
     if ((await page.getAttribute('.play', 'aria-label')) === 'Play') return;
     await page.click('.play');
-    await page.waitForTimeout(220);
+    await page.waitForTimeout(600);
   }
   throw new Error('could not pause playback');
 };

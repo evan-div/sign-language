@@ -597,3 +597,35 @@ and requires the time to follow it (rank correlation above 0.95, under a tenth
 of signs on the ceiling, and a real spread); on the old constants it measures
 0.58 and fails. Separately, the test timeout is now 30s: the whole-library tests
 take five or six seconds on a slow machine and were failing on speed alone.
+
+## A skinned avatar, fitted to the skeleton rather than the reverse
+
+The mannequin is now the fallback. The default is a skinned human built offline
+from MakeHuman's CC0 data by `pipeline/avatar/build_avatar.py`. The engine, the
+sign data and the canonical skeleton did not change: 301 signs were solved
+against those joint positions, so the character is fitted to them.
+
+- **Body**: warped once so its eyes and hips land on the skeleton's and its
+  chest is no deeper than the reach solver assumes. The skeleton holds the eyes
+  close to the shoulders; the neck absorbs that, because scaling the head to
+  match made it 13% too small.
+- **Limbs**: fitted through inverse bind matrices, stretched to canonical
+  lengths. The mesh is stored in its own A-pose because skin weights fail far
+  from the pose they were painted in, and the goalpost bind folds the elbow.
+- **Shoulder**: drawn 3cm below and 2cm inside its joint, for the same reason as
+  the mannequin's. The upper arm is re-aimed every frame so the elbow is exact.
+
+**Arm twist is derived, not copied** (`deform.ts`). The solver leaves arbitrary
+twist about each arm bone. Invisible on capsules, it wrings a sleeve. The skin
+reads joint positions and takes the elbow crease from the plane of the bend and
+the forearm's twist from the hand.
+
+**Thumbs are moved clear of flesh** (`thumb.ts`). Handshapes are solved on bones
+with no thickness, so B, S, M and N ran the thumb through the palm and F put two
+fingertips in the same place. The renderer lifts the thumb onto the palm and
+separates pinches. It is the one place the drawn hand departs from the solved
+one, by up to about 2cm, and a sign contacting with the thumb inherits that. The
+better long-term fix is to solve handshapes with thickness in the engine.
+
+A fluent signer has reviewed none of this. Looking human makes a wrong sign more
+persuasive, not less wrong.
